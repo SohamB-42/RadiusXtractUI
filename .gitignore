@@ -24,6 +24,17 @@ crash_log.txt
 radiusxtract-20260619T175054Z-3-001/
 radiusxtract-20260619T175054Z-3-001.zip
 
+## Presentations & Non-code Assets
+*.pptx
+*.ppt
+*.pdf
+*.laz
+
+## Python artifacts
+__pycache__/
+*.pyc
+*.pyo
+
 ## OS generated files
 Thumbs.db
 ehthumbs.db

@@ -213,7 +213,7 @@ public sealed partial class EstimatePage : UserControl
             try
             {
                 labels = await DeepSegEngine.Instance.PredictLabelsAsync(points, cellSize: 0.5f, maxPoints: 2048, progress: progressHandler);
-                string hw = DeepSegEngine.Instance.UsedDirectML ? "DirectML GPU" : "CPU Fallback";
+                string hw = DeepSegEngine.Instance.UsedDirectML ? "DirectML GPU" : "CPU Multi-Thread";
                 DispatcherQueue.TryEnqueue(() => ViewModel.EngineHardware = hw);
             }
             catch (Exception ex)
@@ -221,7 +221,7 @@ public sealed partial class EstimatePage : UserControl
                 System.Diagnostics.Debug.WriteLine($"AI Inference Exception: {ex.Message}");
                 labels = new int[points.Count];
                 Array.Fill(labels, 1);
-                DispatcherQueue.TryEnqueue(() => ViewModel.EngineHardware = "CPU (Fallback)");
+                DispatcherQueue.TryEnqueue(() => ViewModel.EngineHardware = "CPU Fallback");
             }
 
             int pipeCount = 0;
@@ -241,9 +241,8 @@ public sealed partial class EstimatePage : UserControl
                 ViewModel.ClutterPointsCount = points.Count - pipeCount;
             });
 
-            // If AI detected a meaningful pipe segment (at least 200 points and >= 5% of points), fit to segmented points.
-            // Otherwise, fall back to the full point cloud to prevent degenerate micro-cylinder fits on low consensus.
-            if (filteredPoints.Count >= 200 && filteredPoints.Count >= points.Count * 0.05)
+            // If AI detected a meaningful pipe segment (at least 100 points), fit to segmented points.
+            if (filteredPoints.Count >= 100)
             {
                 pointsToFit = filteredPoints;
             }
